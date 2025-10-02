@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TalentorEdge - Trusted Recruitment & HR Partner in India</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* * 1. Custom Dynamic Background
+         * This creates a subtle, animated gradient background for a dynamic feel.
+         */
+        #dynamic-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: linear-gradient(-45deg, #ee7752, #e73c7e, #23a6d5, #23d5ab);
+            background-size: 400% 400%;
+            animation: gradient-animation 15s ease infinite;
+        }
+
+        @keyframes gradient-animation {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* * 2. General Styling 
+         * Apply Inter font, which is clean and modern.
+         */
+        body {
+            font-family: 'Inter', sans-serif;
+            color: #e5e7eb; /* Light gray text for contrast */
+            min-height: 100vh;
+        }
+        
+        /* * 3. Glassmorphism Base Class
+         * This applies the core glass effect: background transparency, blur, 
+         * rounded corners, and a light border.
+         */
+        .glass {
+            background-color: rgba(255, 255, 255, 0.08); /* Very light, subtle background */
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            border-radius: 12px;
+            transform: translate3d(0, 0, 0); /* Fixes iOS blur rendering bugs */
+        }
+
+        /* Enhanced hover effect for cards */
+        .glass-card:hover {
+            box-shadow: 0 0 40px 0 rgba(231, 60, 126, 0.4); /* Pink glow */
+            border-color: rgba(255, 255, 255, 0.4);
+        }
+        
+        /* Style for active navigation link */
+        .nav-link.active {
+            font-weight: 700;
+            color: #ffffff;
+            border-bottom: 2px solid #ffffff;
+        }
+
+        /* Input field style for calculator */
+        .glass-input {
+            background-color: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 8px;
+            padding: 10px;
+            color: #ffffff;
+        }
+
+        /* Responsive container width adjustments */
+        #content-container {
+            max-width: 90vw;
+        }
+        @media (min-width: 768px) {
+            #content-container {
+                max-width: 1200px;
+            }
+        }
+    </style>
+    <script>
+        // --- Single Page Application (SPA) Routing Logic ---
+        const routes = {
+            '#home': 'home-section',
+            '#solutions': 'solutions-section',
+            '#calculator': 'calculator-section',
+            '#about': 'about-section',
+            '#careers': 'careers-section',
+            '#contact': 'contact-section',
+        };
+
+        const navigate = (hash) => {
+            const sections = Object.values(routes).map(id => document.getElementById(id)).filter(e => e);
+            const activeSectionId = routes[hash] || routes['#home'];
+            
+            // Show/Hide sections
+            sections.forEach(section => {
+                section.style.display = (section.id === activeSectionId) ? 'block' : 'none';
+            });
+
+            // Update active state in navigation (desktop)
+            updateNavLinks(hash);
+
+            // Hide mobile menu after navigation
+            const mobileMenu = document.getElementById('mobile-menu');
+            if (mobileMenu && !mobileMenu.classList.contains('hidden')) {
+                mobileMenu.classList.add('hidden');
+                toggleHamburgerIcon(false);
+            }
+            
+            // Scroll to top
+            window.scrollTo(0, 0);
+        };
+
+        // Function to toggle mobile menu visibility
+        const toggleMobileMenu = () => {
+            const mobileMenu = document.getElementById('mobile-menu');
+            const isHidden = mobileMenu.classList.toggle('hidden');
+            toggleHamburgerIcon(!isHidden);
+        };
+
+        // Function to change hamburger icon state
+        const toggleHamburgerIcon = (isOpen) => {
+            const openIcon = document.getElementById('menu-open-icon');
+            const closeIcon = document.getElementById('menu-close-icon');
+            if (isOpen) {
+                openIcon.classList.add('hidden');
+                closeIcon.classList.remove('hidden');
+            } else {
+                openIcon.classList.remove('hidden');
+                closeIcon.classList.add('hidden');
+            }
+        };
+
+        // Function to update active state for all links
+        const updateNavLinks = (currentHash) => {
+            document.querySelectorAll('.nav-link').forEach(link => {
+                if (link.getAttribute('href') === currentHash) {
+                    link.classList.add('active');
+                } else {
+                    link.classList.remove('active');
+                }
+            });
+        };
+
+        // --- Scroll Spy Logic ---
+        const setupScrollSpy = () => {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting && entry.intersectionRatio >= 0.5) {
+                        const sectionId = entry.target.id;
+                        const hash = Object.keys(routes).find(key => routes[key] === sectionId);
+                        if (hash) {
+                            // Only update the active class, don't change the URL hash constantly
+                            updateNavLinks(hash);
+                        }
+                    }
+                });
+            }, {
+                root: null, // relative to the viewport
+                threshold: 0.5, // trigger when 50% of the item is visible
+            });
+
+            // Observe all main sections
+            Object.values(routes).forEach(id => {
+                const section = document.getElementById(id);
+                if (section) {
+                    observer.observe(section);
+                }
+            });
+        };
+
+
+        // Handle navigation change (initial load and hash change)
+        window.addEventListener('hashchange', () => navigate(window.location.hash));
+        window.addEventListener('load', () => {
+            if (!window.location.hash || !routes[window.location.hash]) {
+                window.location.hash = '#home'; // Default to home
+            }
+            navigate(window.location.hash);
+            setupScrollSpy(); // Initialize scroll spy
+        });
+
+        // --- Hiring Cost Savings Calculator Logic ---
+        const calculateSavings = () => {
+            // Get input values (Default to 0 if empty or invalid)
+            const internalTime = parseFloat(document.getElementById('internalTime').value) || 0; // Avg days to hire
+            const internalCost = parseFloat(document.getElementById('internalCost').value) || 0; // External costs (posting, software)
+            const annualVacancies = parseFloat(document.getElementById('annualVacancies').value) || 0; // Annual Vacancies
+            const vacancyLoss = parseFloat(document.getElementById('vacancyLoss').value) || 0; // Avg daily revenue loss per vacancy
+
+            // --- Mock Constants for TalentorEdge RPO Model ---
+            const recruiterDailyCost = 300; // Mock internal HR/Recruiter daily cost (for calculations)
+            const averageTEFeePerVacancy = 2500; // Mock fixed RPO management fee per vacancy
+            
+            // Assumptions for Savings Model:
+            const TE_INTERNAL_OVERHEAD_FACTOR = 0.2; // Internal team spends 80% less time managing the process with TE
+            const TE_VACANCY_LOSS_REDUCTION = 0.4; // Faster placement reduces revenue loss by 60% (1 - 0.4)
+
+            // --- Calculation Steps ---
+            
+            // 1. Internal Hiring Cost Per Vacancy (Time & Resources)
+            const internalTimeCostPerVacancy = internalTime * recruiterDailyCost;
+            const internalTotalCostPerVacancy = internalTimeCostPerVacancy + internalCost;
+
+            // 2. TalentorEdge Cost Per Vacancy (Illustrative)
+            const teTimeCostPerVacancy = (internalTime * TE_INTERNAL_OVERHEAD_FACTOR * recruiterDailyCost) + averageTEFeePerVacancy;
+            
+            // 3. Total Annual Opportunity Loss (Revenue)
+            const annualVacancyLoss = internalTime * vacancyLoss * annualVacancies; // Days x Daily Loss x Vacancies
+
+            // 4. Total Annual Internal Expense
+            const totalInternalExpense = (internalTotalCostPerVacancy * annualVacancies) + annualVacancyLoss;
+
+            // 5. Total Annual TalentorEdge Expense (Includes reduced time and reduced vacancy loss)
+            const totalTEExpense = (teTimeCostPerVacancy * annualVacancies) + (annualVacancyLoss * TE_VACANCY_LOSS_REDUCTION);
+
+            // 6. Savings
+            const estimatedSavings = totalInternalExpense - totalTEExpense;
+
+            const resultElement = document.getElementById('savings-result');
+
+            if (internalTime > 0 && annualVacancies > 0) {
+                resultElement.innerHTML = `
+                    <div class="mt-6 p-6 glass text-left space-y-3">
+                        <p class="text-xl font-medium text-gray-200">Total Estimated Annual Internal Expense: <span class="float-right text-pink-300 font-extrabold">$${totalInternalExpense.toFixed(0)}</span></p>
+                        <p class="text-xl font-medium text-gray-200">Total Estimated Annual TalentorEdge Cost: <span class="float-right text-blue-300 font-extrabold">$${totalTEExpense.toFixed(0)}</span></p>
+                        <div class="h-px bg-white/20 my-4"></div>
+                        <p class="text-2xl font-extrabold text-white">Estimated Annual Savings:</p>
+                        <p class="text-5xl font-extrabold text-green-400 mt-2">$${Math.max(0, estimatedSavings).toFixed(0)}</p>
+                        <p class="text-xs text-gray-400 mt-4">*Based on illustrative RPO models. Actual savings vary based on volume and complexity.</p>
+                    </div>
+                `;
+            } else {
+                 resultElement.innerHTML = `
+                    <p class="text-yellow-300 mt-4 text-center">Enter the average days to hire and annual vacancies to see your savings potential.</p>
+                `;
+            }
+        }
+
+        // Attach event listeners to calculator inputs
+        document.addEventListener('DOMContentLoaded', () => {
+            const calculatorInputs = document.querySelectorAll('#calculator-inputs input');
+            calculatorInputs.forEach(input => {
+                input.addEventListener('input', calculateSavings);
+            });
+            // Initial calculation when loaded (if any default values exist)
+            calculateSavings();
+        });
+
+        // Simple form submission handler (prevent default, show message)
+        const handleFormSubmit = (event) => {
+            event.preventDefault();
+            const form = event.target;
+            const submitButton = form.querySelector('button[type="submit"]');
+
+            // Disable button and show loading state
+            submitButton.disabled = true;
+            submitButton.textContent = 'Sending...';
+
+            setTimeout(() => {
+                // Mock success message
+                const messageContainer = document.getElementById('contact-message');
+                messageContainer.innerHTML = `
+                    <p class="text-green-300 font-semibold mt-4">
+                        Thank you! Your inquiry has been successfully sent. We will be in touch shortly.
+                    </p>
+                `;
+                form.reset();
+                submitButton.textContent = 'Submit Details';
+                submitButton.disabled = false;
+            }, 1500);
+        };
+    </script>
+</head>
+<body class="min-h-screen">
+
+    <!-- Dynamic Animated Background Layer -->
+    <div id="dynamic-bg"></div>
+
+    <!-- Header Navigation - Fixed and Glassmorphic -->
+    <header class="sticky top-0 z-50 glass p-4 md:p-6 mb-8">
+        <nav class="flex justify-between items-center max-w-7xl mx-auto">
+            <div class="text-2xl font-bold tracking-wider text-white">
+                Talentor<span class="text-pink-300">Edge</span>
+            </div>
+            
+            <!-- Desktop Navigation -->
+            <div class="hidden md:flex space-x-8 text-lg font-medium">
+                <a href="#home" class="nav-link text-gray-200 hover:text-white transition duration-200">Home</a>
+                <a href="#solutions" class="nav-link text-gray-200 hover:text-white transition duration-200">Solutions</a>
+                <a href="#calculator" class="nav-link text-gray-200 hover:text-white transition duration-200">Calculator</a>
+                <a href="#about" class="nav-link text-gray-200 hover:text-white transition duration-200">About Us</a>
+                <a href="#careers" class="nav-link text-gray-200 hover:text-white transition duration-200">Careers</a>
+                <a href="#contact" class="nav-link text-gray-200 hover:text-white transition duration-200">Contact Us</a>
+            </div>
+
+            <!-- Hamburger Icon for Mobile (Functional) -->
+            <button class="md:hidden text-white focus:outline-none" onclick="toggleMobileMenu()">
+                <svg id="menu-open-icon" xmlns="http://www.w3.org/2000/svg" class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7" />
+                </svg>
+                <svg id="menu-close-icon" xmlns="http://www.w3.org/2000/svg" class="h-7 w-7 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+        </nav>
+
+        <!-- Mobile Menu (Functional Glassmorphic Dropdown) -->
+        <div id="mobile-menu" class="glass hidden mt-4 md:hidden py-2 px-4 space-y-2">
+            <a href="#home" class="nav-link block text-gray-200 hover:text-white transition duration-200 text-lg py-1" onclick="navigate('#home')">Home</a>
+            <a href="#solutions" class="nav-link block text-gray-200 hover:text-white transition duration-200 text-lg py-1" onclick="navigate('#solutions')">Solutions</a>
+            <a href="#calculator" class="nav-link block text-gray-200 hover:text-white transition duration-200 text-lg py-1" onclick="navigate('#calculator')">Calculator</a>
+            <a href="#about" class="nav-link block text-gray-200 hover:text-white transition duration-200 text-lg py-1" onclick="navigate('#about')">About Us</a>
+            <a href="#careers" class="nav-link block text-gray-200 hover:text-white transition duration-200 text-lg py-1" onclick="navigate('#careers')">Careers</a>
+            <a href="#contact" class="nav-link block text-gray-200 hover:text-white transition duration-200 text-lg py-1" onclick="navigate('#contact')">Contact Us</a>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main id="content-container" class="mx-auto p-4 md:p-8 space-y-20">
+
+        <!-- ======================================================= -->
+        <!-- 1. HOME SECTION -->
+        <!-- ======================================================= -->
+        <section id="home-section" class="min-h-[80vh] flex items-center">
+            <div class="glass p-8 md:p-16 w-full max-w-5xl mx-auto text-center">
+                <p class="text-xl md:text-2xl text-pink-300 font-semibold mb-3 tracking-wide">
+                    The Future of Hiring, Today.
+                </p>
+                <h1 class="text-4xl md:text-7xl font-extrabold mb-6 leading-tight text-white">
+                    TalentorEdge | Trusted Recruitment & HR Partner in India
+                </h1>
+                <p class="text-lg md:text-xl text-gray-200 mb-10 max-w-4xl mx-auto">
+                    Talentor Edge is a new-age HR solutions company committed to redefining hiring experiences. We specialize in Recruitment Process Outsourcing (RPO), Staffing, Payroll, HRMS, and Campus Placements across India.
+                </p>
+                
+                <!-- CTA Buttons with Improved Spacing -->
+                <div class="flex flex-col md:flex-row justify-center items-center space-y-4 md:space-y-0 md:space-x-6">
+                    <a href="#careers" class="inline-block px-8 py-3 bg-yellow-300 text-gray-900 font-bold rounded-full transition duration-300 hover:bg-yellow-400 shadow-xl transform hover:scale-105 w-full md:w-auto text-lg">
+                        Your Dream Job is Just One Step Away
+                    </a>
+                    <a href="#contact" class="inline-block px-8 py-3 bg-transparent text-white border-2 border-white/50 font-bold rounded-full transition duration-300 hover:bg-white/10 shadow-xl transform hover:scale-105 w-full md:w-auto text-lg">
+                        Hire Top Talent, Faster and Smarter
+                    </a>
+                </div>
+
+                <!-- Placeholder Image for Hero Section -->
+                <div class="mt-12">
+                    <img src="https://placehold.co/1000x300/e73c7e/ffffff?text=AI-Powered+HR+Solutions+Banner" 
+                         alt="Digital hiring and HR technology banner graphic" 
+                         class="w-full h-auto rounded-lg shadow-2xl glass p-2"
+                         onerror="this.onerror=null; this.src='https://placehold.co/1000x300/23a6d5/ffffff?text=Recruitment+Process+Outsourcing+Specialists';"
+                    >
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- 2. CLIENT LOGO STRIP (NEW SECTION) -->
+        <!-- ======================================================= -->
+        <section class="py-12 md:py-16">
+            <h3 class="text-2xl font-bold text-center mb-10 text-gray-300">Trusted by India's Fastest Growing Companies</h3>
+            <div class="glass p-8 flex flex-wrap justify-around items-center gap-8 md:gap-12">
+                <!-- Mock Logos - Using grayscale/white text for minimalist look -->
+                <span class="text-3xl font-extrabold text-white/50 hover:text-white transition duration-300">FINTECH Corp</span>
+                <span class="text-3xl font-extrabold text-white/50 hover:text-white transition duration-300">EduFuture</span>
+                <span class="text-3xl font-extrabold text-white/50 hover:text-white transition duration-300">AgroNEXT</span>
+                <span class="text-3xl font-extrabold text-white/50 hover:text-white transition duration-300 hidden sm:block">LogiChain</span>
+                <span class="text-3xl font-extrabold text-white/50 hover:text-white transition duration-300 hidden lg:block">HealthPlus</span>
+            </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- 3. SOLUTIONS SECTION -->
+        <!-- ======================================================= -->
+        <section id="solutions-section" class="py-12 md:py-16">
+            <h2 class="text-4xl md:text-5xl font-bold text-center mb-12 text-white">Our Services: Defining the Future of HR</h2>
+            
+            <p class="text-center text-lg text-gray-300 mb-10 max-w-3xl mx-auto">
+                With a client-first approach and tech-enabled services, we help businesses grow and candidates thrive. We specialize in five core areas.
+            </p>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6">
+
+                <!-- Solution Card 1: Recruitment (RPO & Staffing) -->
+                <div class="glass glass-card p-6 rounded-xl transition duration-300 transform hover:scale-[1.03]">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 mb-4 text-pink-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 13.255A23.518 23.518 0 0112 15c-1.399 0-2.757-.23-4.015-.658C6.38 13.791 4 11.458 4 9s2.38-4.791 3.985-5.342C9.243 3.23 10.601 3 12 3s2.757.23 4.015.658C17.62 4.209 20 6.542 20 9c0 1.096-.19 2.165-.545 3.167M19 19H5a2 2 0 01-2-2V7a2 2 0 012-2h14a2 2 0 012 2v10a2 2 0 01-2 2z" /></svg>
+                    <h3 class="text-xl font-semibold mb-2 text-white">Recruitment (RPO & Staffing)</h3>
+                    <p class="text-gray-300 text-sm">Flexible recruitment solutions to hire top talent faster and smarter. Full-cycle RPO support and contract staffing models.</p>
+                </div>
+
+                <!-- Solution Card 2: HRMS & Payroll -->
+                <div class="glass glass-card p-6 rounded-xl transition duration-300 transform hover:scale-[1.03]">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 mb-4 text-blue-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v8m4 0v-4a2 2 0 00-2-2h-2a2 2 0 00-2 2v4m-4 0h6m-4 0a2 2 0 002 2h2a2 2 0 002-2" /></svg>
+                    <h3 class="text-xl font-semibold mb-2 text-white">HRMS & Payroll Applications</h3>
+                    <p class="text-gray-300 text-sm">Automated payroll & HRMS platforms to streamline your employee lifecycle, ensuring compliance and efficiency.</p>
+                </div>
+
+                <!-- Solution Card 3: Campus Placement Services -->
+                <div class="glass glass-card p-6 rounded-xl transition duration-300 transform hover:scale-[1.03]">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 mb-4 text-green-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H9a2 2 0 01-2-2V7a2 2 0 012-2h6a2 2 0 012 2v12a2 2 0 01-2 2z" /></svg>
+                    <h3 class="text-xl font-semibold mb-2 text-white">Campus Placement Services</h3>
+                    <p class="text-gray-300 text-sm">Connect with top-tier freshers from colleges across India. Offering 100% placement assistance and industry training.</p>
+                </div>
+                
+                <!-- Solution Card 4: Partner Onboarding -->
+                <div class="glass glass-card p-6 rounded-xl transition duration-300 transform hover:scale-[1.03]">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 mb-4 text-yellow-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" /></svg>
+                    <h3 class="text-xl font-semibold mb-2 text-white">Partner Onboarding & Field Activation</h3>
+                    <p class="text-gray-300 text-sm">Managed onboarding and large-scale field activation projects based on fixed fee or commission basis.</p>
+                </div>
+
+                <!-- Solution Card 5: Contract & 3rd Party Staffing (Added detail) -->
+                <div class="glass glass-card p-6 rounded-xl transition duration-300 transform hover:scale-[1.03]">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 mb-4 text-orange-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" /></svg>
+                    <h3 class="text-xl font-semibold mb-2 text-white">Contract Staffing Solutions</h3>
+                    <p class="text-gray-300 text-sm">Hire on-demand with compliance-ready contract staffing solutions. Fast and flexible fulfillment for temporary needs.</p>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- 4. HIRING COST SAVING CALCULATOR -->
+        <!-- ======================================================= -->
+        <section id="calculator-section" class="py-12 md:py-16">
+            <h2 class="text-4xl md:text-5xl font-bold text-center mb-12 text-white">Calculate Your Annual Hiring Savings</h2>
+            <p class="text-center text-lg text-gray-300 mb-10 max-w-3xl mx-auto">
+                Estimate the true cost of your current hiring strategy versus the cost and efficiency of a custom TalentorEdge RPO partnership.
+            </p>
+
+            <div class="glass p-8 md:p-12 max-w-4xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-8">
+                
+                <!-- Input Panel -->
+                <div id="calculator-inputs" class="space-y-6">
+                    <h3 class="text-2xl font-bold text-pink-300 mb-4">Your Current Metrics (Annual Estimates)</h3>
+                    
+                    <div>
+                        <label for="internalTime" class="block text-gray-200 mb-2">Avg. Days to Hire (Days)</label>
+                        <input type="number" id="internalTime" value="45" min="1" class="glass-input w-full" placeholder="e.g., 45 days">
+                    </div>
+                    
+                    <div>
+                        <label for="annualVacancies" class="block text-gray-200 mb-2">Annual Total Vacancies</label>
+                        <input type="number" id="annualVacancies" value="10" min="1" class="glass-input w-full" placeholder="e.g., 10 positions">
+                    </div>
+                    
+                    <div>
+                        <label for="internalCost" class="block text-gray-200 mb-2">External Cost/Vacancy (Posting, Software, $) </label>
+                        <input type="number" id="internalCost" value="800" min="0" class="glass-input w-full" placeholder="e.g., 800">
+                    </div>
+
+                    <div>
+                        <label for="vacancyLoss" class="block text-gray-200 mb-2">Avg. Daily Revenue Loss/Vacancy ($)</label>
+                        <input type="number" id="vacancyLoss" value="500" min="0" class="glass-input w-full" placeholder="e.g., 500">
+                        <p class="text-xs text-gray-400 mt-1">Cost of an empty seat in terms of lost productivity/revenue.</p>
+                    </div>
+                </div>
+
+                <!-- Result Panel -->
+                <div class="flex flex-col justify-between">
+                    <h3 class="text-2xl font-bold text-yellow-300 mb-4">Estimated Savings with TalentorEdge</h3>
+                    <div id="savings-result" class="flex-grow">
+                        <!-- Results injected here by JavaScript -->
+                    </div>
+                    <a href="#contact" class="mt-6 inline-block text-center px-8 py-3 bg-green-400 text-gray-900 font-bold rounded-lg transition duration-300 hover:bg-green-500 shadow-lg">
+                        Start Saving Now
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- 5. TESTIMONIALS -->
+        <!-- ======================================================= -->
+        <section id="testimonials-section" class="py-12 md:py-16">
+            <h2 class="text-4xl md:text-5xl font-bold text-center mb-12 text-white">Recruitment Results Speak Louder Than Words</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                
+                <!-- Testimonial 1 -->
+                <div class="glass glass-card p-6 space-y-4 transition duration-300">
+                    <p class="text-xl italic text-gray-200">
+                        "The turnaround time is phenomenal. Talentor Edge transformed the way we hire, giving us access to high-quality candidates in record time."
+                    </p>
+                    <div class="h-px bg-white/10"></div>
+                    <p class="font-semibold text-yellow-300">— Priya S., HR Head, Fintech Startup (Bangalore)</p>
+                </div>
+
+                <!-- Testimonial 2 -->
+                <div class="glass glass-card p-6 space-y-4 transition duration-300">
+                    <p class="text-xl italic text-gray-200">
+                        "Working with Talentor Edge felt like having our own extended HR team. Their attention to detail and compliance management is exceptional."
+                    </p>
+                    <div class="h-px bg-white/10"></div>
+                    <p class="font-semibold text-pink-300">— Vivek R., Operations Director, Manufacturing Enterprise</p>
+                </div>
+                
+                <!-- Testimonial 3 -->
+                <div class="glass glass-card p-6 space-y-4 transition duration-300">
+                    <p class="text-xl italic text-gray-200">
+                        "Thanks to Talentor Edge, I landed my first job right after college. The personalized coaching and guidance were invaluable."
+                    </p>
+                    <div class="h-px bg-white/10"></div>
+                    <p class="font-semibold text-blue-300">— Arjun K., Candidate Placed in IT Sector</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- 6. ABOUT US SECTION -->
+        <!-- ======================================================= -->
+        <section id="about-section" class="py-12 md:py-16">
+            <h2 class="text-4xl md:text-5xl font-bold text-center mb-12 text-white">About TalentorEdge</h2>
+            
+            <div class="glass p-8 md:p-12 space-y-10">
+                
+                <!-- Foundation & Approach -->
+                <div class="text-gray-200 text-lg">
+                    <p class="mb-4">
+                        Driving Hiring Success with Tech-Enabled, People-First Recruitment. Founded by HR professionals with a vision to revolutionize hiring in India, Talentor Edge offers **AI-powered, end-to-end recruitment solutions** to businesses across industries. From startups to large enterprises, we enable smarter hiring through custom RPO models, contract staffing, and digital onboarding support. 
+                    </p>
+                    <p class="font-medium text-pink-300">
+                        Our PAN-India reach, fast turnaround time, and people-first approach make us a trusted HR partner for modern businesses. With a proven record of success, we don't just fill roles—we build growth stories.
+                    </p>
+                </div>
+
+                <!-- Mission & Vision -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 pt-8 border-t border-white/20">
+                    <div>
+                        <h3 class="text-3xl font-bold mb-4 text-yellow-300">Our Mission</h3>
+                        <p class="text-gray-200 text-lg">
+                            To transform the recruitment experience by offering smart, scalable, and people-centric hiring solutions backed by technology and expertise.
+                        </p>
+                    </div>
+                    <div>
+                        <h3 class="text-3xl font-bold mb-4 text-pink-300">Our Vision</h3>
+                        <p class="text-gray-200 text-lg">
+                            To be India's most trusted and innovative HR partner, bridging the talent gap with AI-driven recruitment and inclusive hiring practices.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Core Values -->
+                <div class="pt-8 border-t border-white/20">
+                    <h3 class="text-3xl font-bold mb-6 text-white text-center">Core Values</h3>
+                    <div class="flex flex-wrap justify-center gap-6">
+                        <span class="glass px-4 py-2 text-lg font-medium text-white hover:text-yellow-300 transition duration-200">Integrity & Transparency</span>
+                        <span class="glass px-4 py-2 text-lg font-medium text-white hover:text-pink-300 transition duration-200">Innovation through Technology</span>
+                        <span class="glass px-4 py-2 text-lg font-medium text-white hover:text-blue-300 transition duration-200">Speed with Precision</span>
+                        <span class="glass px-4 py-2 text-lg font-medium text-white hover:text-green-300 transition duration-200">Client and Candidate-Centricity</span>
+                    </div>
+                </div>
+
+                <!-- Key Metrics (Matching 1:1) -->
+                <div class="pt-8 border-t border-white/20">
+                    <h3 class="text-3xl font-bold mb-6 text-white text-center">Why Choose Talentor Edge?</h3>
+                    <p class="text-center text-lg text-gray-300 mb-8">We bridge the gap between talent and opportunities with integrity, speed, and precision.</p>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
+                        <div class="p-4">
+                            <p class="text-5xl font-extrabold text-pink-300">5+ Years</p>
+                            <p class="text-gray-300 mt-1">of Expertise</p>
+                        </div>
+                        <div class="p-4">
+                            <p class="text-5xl font-extrabold text-blue-300">50K+</p>
+                            <p class="text-gray-300 mt-1">Careers Transformed</p>
+                        </div>
+                        <div class="p-4">
+                            <p class="text-5xl font-extrabold text-yellow-300">15+</p>
+                            <p class="text-gray-300 mt-1">Industries Served</p>
+                        </div>
+                        <div class="p-4">
+                            <p class="text-5xl font-extrabold text-green-300">4 Days</p>
+                            <p class="text-gray-300 mt-1">Avg. Hiring TAT</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- 7. CAREERS SECTION -->
+        <!-- ======================================================= -->
+        <section id="careers-section" class="py-12 md:py-16">
+            <div class="glass p-8 md:p-12 text-center max-w-5xl mx-auto">
+                <h2 class="text-4xl md:text-5xl font-bold mb-4 text-white">Your Dream Job is Just One Step Away.</h2>
+                <p class="text-xl text-gray-200 mb-8">
+                    Get access to curated job opportunities, resume building support, interview prep, and personalized career guidance — all for free.
+                </p>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 text-left mt-10">
+                    
+                    <!-- For Job Seekers -->
+                    <div class="p-6 glass glass-card transition duration-300">
+                        <h4 class="text-2xl font-semibold mb-4 text-pink-300">For Job Seekers</h4>
+                        <p class="text-gray-300 mb-4">
+                            We empower you to take the next step in your career journey. Our resources are designed for maximum impact.
+                        </p>
+                        <ul class="list-disc list-inside text-gray-300 space-y-2 text-sm">
+                            <li>Curated Job Opportunities in top companies.</li>
+                            <li>Free Resume Building & Review to stand out.</li>
+                            <li>Personalized Career Coaching for clarity.</li>
+                            <li>Industry-Specific Interview Preparation.</li>
+                        </ul>
+                    </div>
+
+                    <!-- For Enterprises -->
+                    <div class="p-6 glass glass-card transition duration-300">
+                        <h4 class="text-2xl font-semibold mb-4 text-blue-300">For Enterprises / Hiring</h4>
+                        <p class="text-gray-300 mb-4">
+                            Scale your team with our end-to-end Recruitment Process Outsourcing (RPO) solutions. From talent sourcing to onboarding — we handle it all.
+                        </p>
+                        <ul class="list-disc list-inside text-gray-300 space-y-2 text-sm">
+                            <li>Fast Turnaround Time (TAT) on placements.</li>
+                            <li>AI-Enabled Screening for quality matching.</li>
+                            <li>Custom RPO Models for scalable growth.</li>
+                            <li>Compliance-Ready Contract Staffing.</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="mt-12">
+                    <a href="mailto:careers@talentoredge.com" class="inline-block px-8 py-3 bg-yellow-300 text-gray-900 font-bold rounded-full transition duration-300 hover:bg-yellow-400 shadow-xl transform hover:scale-105">
+                        Explore Jobs / Find Your Next Hire
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- 8. CONTACT US SECTION -->
+        <!-- ======================================================= -->
+        <section id="contact-section" class="py-12 md:py-16 mb-20">
+            <h2 class="text-4xl md:text-5xl font-bold text-center mb-12 text-white">Let's Connect and Build Success Together</h2>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                
+                <!-- Contact Info Panel -->
+                <div class="glass p-8 space-y-6 lg:col-span-1">
+                    <h3 class="text-2xl font-bold text-white mb-4">Contact Details</h3>
+                    <p class="text-gray-300">Need help with recruitment, onboarding, or career guidance? Our experts are here to support you every step of the way.</p>
+                    
+                    <div class="space-y-4 text-gray-300 pt-4 border-t border-white/10">
+                        <p>
+                            <span class="font-semibold text-pink-300">Helpline:</span><br>
+                            +91-9810871059
+                        </p>
+                        <p>
+                            <span class="font-semibold text-blue-300">Email:</span><br>
+                            info@talentoredge.com
+                        </p>
+                        <p>
+                            <span class="font-semibold text-yellow-300">Address:</span><br>
+                            Talentor Edge Limited<br>
+                            New Delhi, India
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Contact Form -->
+                <div class="glass p-8 lg:col-span-2">
+                    <h3 class="text-2xl font-bold text-white mb-6">Submit Your Details</h3>
+                    <form id="contact-form" onsubmit="handleFormSubmit(event)">
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                            <div>
+                                <label for="name" class="block text-sm font-medium text-gray-200 mb-2">Full Name</label>
+                                <input type="text" id="name" required class="w-full p-3 bg-white/10 border border-white/30 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-pink-400 transition duration-200">
+                            </div>
+                            <div>
+                                <label for="email" class="block text-sm font-medium text-gray-200 mb-2">Email Address</label>
+                                <input type="email" id="email" required class="w-full p-3 bg-white/10 border border-white/30 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-pink-400 transition duration-200">
+                            </div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label for="subject" class="block text-sm font-medium text-gray-200 mb-2">I am looking for...</label>
+                            <select id="subject" required class="w-full p-3 bg-white/10 border border-white/30 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-pink-400 transition duration-200 appearance-none">
+                                <option value="" disabled selected>Select a Purpose...</option>
+                                <option value="hiring" class="text-gray-900">Hiring Solutions (RPO/Staffing)</option>
+                                <option value="jobseeker" class="text-gray-900">Job or Internship Opportunities</option>
+                                <option value="campus" class="text-gray-900">Campus Placement Collaboration</option>
+                                <option value="hr_support" class="text-gray-900">HRMS / Payroll Support</option>
+                                <option value="other" class="text-gray-900">Other Inquiry</option>
+                            </select>
+                        </div>
+
+
+                        <div class="mb-6">
+                            <label for="message" class="block text-sm font-medium text-gray-200 mb-2">Your Detailed Message</label>
+                            <textarea id="message" rows="5" required class="w-full p-3 bg-white/10 border border-white/30 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-pink-400 transition duration-200"></textarea>
+                        </div>
+
+                        <div id="contact-message"></div>
+
+                        <button type="submit" class="w-full py-3 bg-pink-500 text-white font-bold rounded-lg transition duration-300 hover:bg-pink-600 shadow-lg transform hover:scale-[1.01]">
+                            Submit Details
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+    </main>
+    
+    <!-- Footer -->
+    <footer class="glass p-6 text-center text-gray-300">
+        <p>&copy; 2025 TalentorEdge Private Limited. All Rights Reserved. | Powered by People. Driven by Purpose.</p>
+    </footer>
+</body>
+</html>
